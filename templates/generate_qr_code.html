@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate QR Code</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxMvw2cClFvJc" crossorigin="anonymous"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-gradient: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --secondary-color: #f72585;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hero-section {
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            padding: 4rem 2rem;
+            margin-bottom: 3rem;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 70%;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(
+                circle,
+                rgba(255, 255, 255, 0.72) 1px,
+                transparent 1px
+            );
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(360deg); }
+        }
+        
+        .main-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            background: white;
+            overflow: hidden;
+            margin-bottom: 3rem;
+        }
+        
+        .result-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            background: white;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.5rem 2rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 14px 18px;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8f9fa;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.3rem rgba(67, 97, 238, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 35px;
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-weight: 500;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-secondary:hover {
+            border-color: #6c757d;
+            transform: translateY(-2px);
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 15px;
+            background: white;
+            padding: 2rem;
+            height: 100%;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-color: var(--primary-color);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .color-input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            flex-shrink: 0;
+        }
+        
+        .color-input {
+            flex: 1;
+            height: 45px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .qr-preview-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qr-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .qr-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .info-value {
+            color: #6c757d;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            .action-buttons .btn {
+                width: 100%;
+            }
+        }
+        
+        footer {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            margin-top: 3rem;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a0ca3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary d-flex align-items-center" href="/">
+                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                    <i class="bi bi-qr-code text-white"></i>
+                </div>
+                <span style="font-size: 1.4rem;">QR Resto</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-medium" href="/">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium" href="#">
+                            <i class="bi bi-star me-1"></i> Examples
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium" href="#">
+                            <i class="bi bi-question-circle me-1"></i> Help
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 pt-5">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1 class="display-4 fw-bold mb-3">QR Codes for Restaurants</h1>
+            <p class="lead mb-4" style="opacity: 0.9;">Create beautiful, customizable QR codes for your restaurant menus, promotions, and contact information.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <span class="badge bg-light text-primary px-3 py-2 rounded-pill">
+                    <i class="bi bi-shield-check me-1"></i> Secure
+                </span>
+                <span class="badge bg-light text-primary px-3 py-2 rounded-pill">
+                    <i class="bi bi-lightning me-1"></i> Fast
+                </span>
+                <span class="badge bg-light text-primary px-3 py-2 rounded-pill">
+                    <i class="bi bi-palette me-1"></i> Customizable
+                </span>
+            </div>
+        </div>
+
+        {% if show_result and qr_image %}
+        <!-- Results Section -->
+        <div class="result-card mb-5">
+            <div class="card-header">
+                <h3 class="mb-0 d-flex align-items-center">
+                    <i class="bi bi-check-circle me-2"></i>
+                    QR Code Generated Successfully!
+                </h3>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-5">
+                    <!-- QR Code Preview -->
+                    <div class="col-lg-6">
+                        <div class="qr-preview-container">
+                            <h4 class="mb-4">{{ restaurant_name }}</h4>
+                            <img src="data:image/png;base64,{{ qr_image }}" alt="Generated QR Code" class="qr-image mb-4" id="qrImage">
+                            
+                            <div class="action-buttons mt-4">
+                                <button class="btn btn-success" onclick="downloadQRCode()">
+                                    <i class="bi bi-download me-2"></i> Download QR Code
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="printQRCode()">
+                                    <i class="bi bi-printer me-2"></i> Print
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">
+                                    <i class="bi bi-plus-circle me-2"></i> Create Another
+                                </a>
+                            </div>
+                            
+                            <small class="text-muted mt-3 d-block">
+                                <i class="bi bi-info-circle me-1"></i> Scan this QR code with any smartphone camera
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <!-- QR Code Details -->
+                    <div class="col-lg-6">
+                        <h4 class="mb-4">QR Code Details</h4>
+                        <div class="info-card">
+                            <div class="info-item">
+                                <span class="info-label">Restaurant Name:</span>
+                                <span class="info-value">{{ restaurant_name }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">URL:</span>
+                                <span class="info-value">{{ form.url.value|default:"Not provided" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Size:</span>
+                                <span class="info-value">{{ form.size.value|title }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">QR Color:</span>
+                                <span class="info-value d-flex align-items-center">
+                                    <span class="color-dot me-2" style="width: 15px; height: 15px; border-radius: 50%; background-color: {{ form.foreground_color.value|default:'#000000' }};"></span>
+                                    {{ form.foreground_color.value|default:'#000000' }}
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Background:</span>
+                                <span class="info-value d-flex align-items-center">
+                                    <span class="color-dot me-2" style="width: 15px; height: 15px; border-radius: 50%; background-color: {{ form.background_color.value|default:'#FFFFFF' }};"></span>
+                                    {{ form.background_color.value|default:'#FFFFFF' }}
+                                </span>
+                            </div>
+                            {% if form.data.value %}
+                            <div class="info-item">
+                                <span class="info-label">Additional Info:</span>
+                                <span class="info-value">{{ form.data.value|truncatechars:50 }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5 class="mb-3">Usage Tips</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-3"></i>
+                                    Print and display at restaurant entrance
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-3"></i>
+                                    Add to your digital menu
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-3"></i>
+                                    Include in marketing materials
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-3"></i>
+                                    Share on social media
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Form Section -->
+        <div class="main-card">
+            <div class="card-header">
+                <h3 class="mb-0 d-flex align-items-center">
+                    <i class="bi bi-magic me-2"></i>
+                    Generate Your Restaurant QR Code
+                </h3>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form action="{% url 'generate_qr_code' %}" method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Restaurant Information -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form.restaurant_name }}
+                                <label for="{{ form.restaurant_name.id_for_label }}">
+                                    <i class="bi bi-shop me-1"></i> {{ form.restaurant_name.label }}
+                                </label>
+                                {% if form.restaurant_name.help_text %}
+                                <small class="form-text text-muted mt-2 d-block">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    {{ form.restaurant_name.help_text }}
+                                </small>
+                                {% endif %}
+                                {% if form.restaurant_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.restaurant_name.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                {{ form.url }}
+                                <label for="{{ form.url.id_for_label }}">
+                                    <i class="bi bi-link-45deg me-1"></i> {{ form.url.label }}
+                                </label>
+                                {% if form.url.help_text %}
+                                <small class="form-text text-muted mt-2 d-block">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    {{ form.url.help_text }}
+                                </small>
+                                {% endif %}
+                                {% if form.url.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.url.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Information -->
+                    <div class="mb-4">
+                        <label for="{{ form.data.id_for_label }}" class="form-label">
+                            <i class="bi bi-card-text me-1"></i> {{ form.data.label }}
+                        </label>
+                        {{ form.data }}
+                        {% if form.data.help_text %}
+                        <small class="form-text text-muted mt-2 d-block">
+                            <i class="bi bi-info-circle me-1"></i>
+                            {{ form.data.help_text }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- QR Code Settings -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <label for="{{ form.size.id_for_label }}" class="form-label">
+                                <i class="bi bi-arrows-fullscreen me-1"></i> {{ form.size.label }}
+                            </label>
+                            {{ form.size }}
+                            {% if form.size.help_text %}
+                            <small class="form-text text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ form.size.help_text }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="{{ form.foreground_color.id_for_label }}" class="form-label">
+                                <i class="bi bi-palette me-1"></i> QR Code Color
+                            </label>
+                            <div class="color-input-group">
+                                <div class="color-preview" id="foregroundPreview"></div>
+                                {{ form.foreground_color }}
+                            </div>
+                            {% if form.foreground_color.help_text %}
+                            <small class="form-text text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ form.foreground_color.help_text }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="{{ form.background_color.id_for_label }}" class="form-label">
+                                <i class="bi bi-square-fill me-1"></i> Background Color
+                            </label>
+                            <div class="color-input-group">
+                                <div class="color-preview" id="backgroundPreview"></div>
+                                {{ form.background_color }}
+                            </div>
+                            {% if form.background_color.help_text %}
+                            <small class="form-text text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle me-1"></i>
+                                {{ form.background_color.help_text }}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-5 pt-4 border-top">
+                        <button type="reset" class="btn btn-outline-secondary order-2 order-md-1" onclick="resetForm()">
+                            <i class="bi bi-arrow-clockwise me-2"></i>
+                            Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg order-1 order-md-2">
+                            <i class="bi bi-qr-code me-2"></i>
+                            Generate QR Code
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-rocket-takeoff text-white"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Quick Setup</h5>
+                    <p class="text-center text-muted mb-0">Generate QR codes in seconds with our streamlined form. Perfect for busy restaurant owners.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-brush text-white"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Brand Customization</h5>
+                    <p class="text-center text-muted mb-0">Match your restaurant's branding with custom colors and sizes for your QR codes.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon mx-auto">
+                        <i class="bi bi-shield-lock text-white"></i>
+                    </div>
+                    <h5 class="text-center mb-3">Data Privacy</h5>
+                    <p class="text-center text-muted mb-0">Your information is processed securely and never stored. Your privacy matters to us.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-c-circle me-1"></i> 2024 QR Resto. Made for restaurants worldwide.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-decoration-none text-muted me-3">
+                        <i class="bi bi-envelope me-1"></i> Support
+                    </a>
+                    <a href="#" class="text-decoration-none text-muted me-3">
+                        <i class="bi bi-file-text me-1"></i> Terms
+                    </a>
+                    <a href="#" class="text-decoration-none text-muted">
+                        <i class="bi bi-github me-1"></i> GitHub
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize color pickers
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up color pickers and previews
+            const foregroundColorInput = document.getElementById('{{ form.foreground_color.id_for_label }}');
+            const backgroundColorInput = document.getElementById('{{ form.background_color.id_for_label }}');
+            const foregroundPreview = document.getElementById('foregroundPreview');
+            const backgroundPreview = document.getElementById('backgroundPreview');
+            
+            // Set initial preview colors
+            if (foregroundColorInput && foregroundPreview) {
+                foregroundPreview.style.backgroundColor = foregroundColorInput.value;
+                foregroundColorInput.addEventListener('input', function() {
+                    foregroundPreview.style.backgroundColor = this.value;
+                });
+            }
+            
+            if (backgroundColorInput && backgroundPreview) {
+                backgroundPreview.style.backgroundColor = backgroundColorInput.value;
+                backgroundColorInput.addEventListener('input', function() {
+                    backgroundPreview.style.backgroundColor = this.value;
+                });
+            }
+            
+            // Form validation
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        });
+        
+        // Reset form function
+        function resetForm() {
+            const form = document.querySelector('form');
+            form.reset();
+            
+            // Reset color previews to defaults
+            document.getElementById('foregroundPreview').style.backgroundColor = '#000000';
+            document.getElementById('backgroundPreview').style.backgroundColor = '#FFFFFF';
+            
+            // Remove validation classes
+            form.classList.remove('was-validated');
+        }
+        
+        // Download QR Code
+        function downloadQRCode() {
+            const qrImage = document.getElementById('qrImage');
+            if (qrImage) {
+                const link = document.createElement('a');
+                link.href = qrImage.src;
+                link.download = '{{ restaurant_name|default:"restaurant"|slugify }}-qrcode.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+        
+        // Print QR Code
+        function printQRCode() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Print QR Code - {{ restaurant_name|default:"Restaurant" }}</title>
+                        <style>
+                            body { 
+                                font-family: Arial, sans-serif; 
+                                text-align: center; 
+                                padding: 40px;
+                            }
+                            .qr-container { 
+                                margin: 20px auto; 
+                                max-width: 400px;
+                            }
+                            .qr-image { 
+                                max-width: 100%; 
+                                height: auto;
+                            }
+                            .restaurant-name {
+                                font-size: 24px;
+                                font-weight: bold;
+                                margin-bottom: 20px;
+                            }
+                            .instructions {
+                                margin-top: 30px;
+                                font-size: 14px;
+                                color: #666;
+                            }
+                            @media print {
+                                .no-print { display: none; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="restaurant-name">{{ restaurant_name|default:"Restaurant QR Code" }}</div>
+                        <div class="qr-container">
+                            <img src="${document.getElementById('qrImage').src}" class="qr-image">
+                        </div>
+                        <div class="instructions">
+                            Scan this QR code with any smartphone camera to access restaurant information.
+                        </div>
+                        <button class="no-print" onclick="window.print();" style="margin-top: 20px; padding: 10px 20px;">
+                            Print QR Code
+                        </button>
+                        <script>
+                            window.onload = function() {
+                                window.print();
+                                setTimeout(function() {
+                                    window.close();
+                                }, 1000);
+                            };
+                        <\/script>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+    </script>
+</body>
+</html>
